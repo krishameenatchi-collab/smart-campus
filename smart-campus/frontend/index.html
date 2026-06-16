@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Campus</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-brand">
+      <div class="nav-logo">SC</div>
+      <div>
+        <div class="nav-title">Smart Campus</div>
+        <div class="nav-sub">Navigation & Resource Management</div>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a href="index.html" class="active">Dashboard</a>
+      <a href="navigation.html">Navigate</a>
+      <a href="resources.html">Resources</a>
+      <a href="booking.html">Book</a>
+      <a href="events.html">Events</a>
+      <a href="history.html">History</a>
+      <a href="emergency.html">Emergency</a>
+    </div>
+    <div class="nav-user">
+      <span class="user-badge">CSE Dept</span>
+      <div class="avatar">KM</div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>Good morning, Krisha</h1>
+      <p>Thursday — here's what's happening on campus today</p>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-val">24</div>
+        <div class="stat-label">Locations mapped</div>
+        <div class="stat-note">Graph: 38 edges</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">6</div>
+        <div class="stat-label">Active bookings</div>
+        <div class="stat-note">Queue: 3 pending</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">11</div>
+        <div class="stat-label">Events today</div>
+        <div class="stat-note">Linked list: 11 nodes</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">142</div>
+        <div class="stat-label">Users online</div>
+        <div class="stat-note">Hash table: 142 entries</div>
+      </div>
+    </div>
+
+    <div class="cards-row">
+      <div class="card">
+        <div class="card-title">Quick navigate</div>
+        <div class="form-group">
+          <label>From</label>
+          <select id="from-loc">
+            <option>Library</option>
+            <option>CSE Block</option>
+            <option>Canteen</option>
+            <option>Admin Office</option>
+            <option>Lab Block</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>To</label>
+          <select id="to-loc">
+            <option>Lab Block</option>
+            <option>Library</option>
+            <option>CSE Block</option>
+            <option>Canteen</option>
+            <option>Admin Office</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="showRoute()">Find route</button>
+        <div id="route-output" class="route-output"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Today's events</div>
+        <div class="event-list" id="event-list"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/graph.js"></script>
+  <script src="js/avltree.js"></script>
+  <script src="js/hashtable.js"></script>
+  <script src="js/queue.js"></script>
+  <script src="js/stack.js"></script>
+  <script src="js/linkedlist.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function showRoute() {
+      const from = document.getElementById('from-loc').value;
+      const to   = document.getElementById('to-loc').value;
+      const path = navigate(from, to);
+      const out  = document.getElementById('route-output');
+      if (path) {
+        out.innerHTML = '<div class="route-path">' +
+          path.map((n, i) => `<span class="route-node ${i===0||i===path.length-1?'active':''}">${n}</span>${i<path.length-1?'<span class="arrow">→</span>':''}`).join('') +
+          '</div><p class="route-meta">Stops: ' + path.length + '</p>';
+      } else {
+        out.innerHTML = '<p style="color:#ef4444">No path found</p>';
+      }
+    }
+
+    // Render events from linked list
+    const events = eventList.toArray();
+    const el = document.getElementById('event-list');
+    el.innerHTML = events.map(e => `
+      <div class="event-item">
+        <div class="event-date">${e.date.split('-')[2]}<span>${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][parseInt(e.date.split('-')[1])-1]}</span></div>
+        <div>
+          <div class="event-title">${e.title}</div>
+          <div class="event-meta">${e.venue} · ${e.time}</div>
+        </div>
+      </div>`).join('');
+  </script>
+</body>
+</html>

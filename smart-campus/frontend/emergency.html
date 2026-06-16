@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Emergency — Smart Campus</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <div class="nav-logo">SC</div>
+      <div>
+        <div class="nav-title">Smart Campus</div>
+        <div class="nav-sub">Navigation & Resource Management</div>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a href="index.html">Dashboard</a>
+      <a href="navigation.html">Navigate</a>
+      <a href="resources.html">Resources</a>
+      <a href="booking.html">Book</a>
+      <a href="events.html">Events</a>
+      <a href="history.html">History</a>
+      <a href="emergency.html" class="active">Emergency</a>
+    </div>
+    <div class="nav-user">
+      <span class="user-badge">CSE Dept</span>
+      <div class="avatar">SK</div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>Emergency Request</h1>
+      <p>Priority Queue — P1 critical requests processed before P2 and P3</p>
+    </div>
+
+    <div class="cards-row">
+      <div class="card">
+        <div class="card-title">Submit request</div>
+        <div class="form-group">
+          <label>Location</label>
+          <input type="text" id="em-location" placeholder="e.g. Computer Lab 2, 1st floor CSE Block"/>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <input type="text" id="em-desc" placeholder="Briefly describe the emergency…"/>
+        </div>
+        <div class="form-group">
+          <label>Priority level</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:4px">
+            <div class="priority-btn sel-high" id="p1" onclick="setPriority(1)">P1 Critical</div>
+            <div class="priority-btn" id="p2" onclick="setPriority(2)">P2 Urgent</div>
+            <div class="priority-btn" id="p3" onclick="setPriority(3)">P3 Normal</div>
+          </div>
+        </div>
+        <button class="btn btn-danger" style="width:100%;margin-top:6px" onclick="submitEmergency()">Submit to priority queue</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Active priority queue</div>
+        <div id="emergency-queue" style="display:flex;flex-direction:column;gap:6px"></div>
+      </div>
+    </div>
+  </main>
+
+  <style>
+    .priority-btn {
+      padding:10px; border:1px solid #334155; border-radius:7px;
+      background:#0f172a; color:#94a3b8; font-size:12px;
+      cursor:pointer; text-align:center; transition:all .15s; font-weight:600;
+    }
+    .sel-high { border-color:#ef4444; background:#450a0a; color:#f87171; }
+    .sel-med  { border-color:#f59e0b; background:#451a03; color:#fbbf24; }
+    .sel-low  { border-color:#22c55e; background:#052e16; color:#4ade80; }
+  </style>
+
+  <script src="js/graph.js"></script>
+  <script src="js/avltree.js"></script>
+  <script src="js/hashtable.js"></script>
+  <script src="js/queue.js"></script>
+  <script src="js/stack.js"></script>
+  <script src="js/linkedlist.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    let selectedPriority = 1;
+
+    emergencyQueue.enqueue({ description:'Power failure — Server Room', location:'Server Room',   time:'9:02 AM' }, 1);
+    emergencyQueue.enqueue({ description:'Water leak — Canteen',        location:'Canteen',       time:'9:18 AM' }, 2);
+    emergencyQueue.enqueue({ description:'AC not working — Hall B',     location:'Seminar Hall B',time:'9:35 AM' }, 3);
+
+    function setPriority(p) {
+      selectedPriority = p;
+      document.getElementById('p1').className = 'priority-btn' + (p===1?' sel-high':'');
+      document.getElementById('p2').className = 'priority-btn' + (p===2?' sel-med':'');
+      document.getElementById('p3').className = 'priority-btn' + (p===3?' sel-low':'');
+    }
+
+    function renderQueue() {
+      const el    = document.getElementById('emergency-queue');
+      const items = emergencyQueue.getAll();
+      const colors = ['#f87171','#fbbf24','#4ade80'];
+      const chips  = ['chip-red','chip-amber','chip-green'];
+      el.innerHTML = items.map(e => `
+        <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:#0f172a;border:1px solid #1e293b;border-radius:7px">
+          <div style="width:6px;height:6px;border-radius:50%;background:${colors[e.priority-1]};flex-shrink:0"></div>
+          <div style="flex:1">
+            <div style="font-size:12px;color:#e2e8f0">${e.item.description}</div>
+            <div style="font-size:10px;color:#64748b">P${e.priority} · ${e.item.time} · ${e.item.location}</div>
+          </div>
+          <span class="chip ${chips[e.priority-1]}" style="font-size:9px">P${e.priority}</span>
+        </div>`).join('');
+    }
+
+    function submitEmergency() {
+      const loc  = document.getElementById('em-location').value;
+      const desc = document.getElementById('em-desc').value;
+      if (!loc || !desc) { alert('Please fill location and description'); return; }
+      const now  = new Date();
+      const time = now.getHours() + ':' + (now.getMinutes()<10?'0':'') + now.getMinutes() + (now.getHours()<12?' AM':' PM');
+      addEmergency({ description: desc, location: loc, time }, selectedPriority);
+      renderQueue();
+      document.getElementById('em-location').value = '';
+      document.getElementById('em-desc').value     = '';
+      alert('Emergency request submitted as P' + selectedPriority);
+    }
+
+    renderQueue();
+  </script>
+</body>
+</html>

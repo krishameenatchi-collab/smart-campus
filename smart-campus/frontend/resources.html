@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Resources — Smart Campus</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <div class="nav-logo">SC</div>
+      <div>
+        <div class="nav-title">Smart Campus</div>
+        <div class="nav-sub">Navigation & Resource Management</div>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a href="index.html">Dashboard</a>
+      <a href="navigation.html">Navigate</a>
+      <a href="resources.html" class="active">Resources</a>
+      <a href="booking.html">Book</a>
+      <a href="events.html">Events</a>
+      <a href="history.html">History</a>
+      <a href="emergency.html">Emergency</a>
+    </div>
+    <div class="nav-user">
+      <span class="user-badge">CSE Dept</span>
+      <div class="avatar">SK</div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>Resource Search</h1>
+      <p>AVL Tree search — O(log n) lookup across all campus facilities</p>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:flex;gap:8px">
+        <input type="text" id="search-input" placeholder="Search by name or type…" oninput="filterResources()"/>
+        <select id="filter-type" onchange="filterResources()" style="width:150px">
+          <option value="">All types</option>
+          <option>Lab</option>
+          <option>Hall</option>
+          <option>Room</option>
+          <option>Ground</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">All facilities — <span id="res-count" style="color:#3b82f6;font-weight:400">8 results</span></div>
+      <div id="resource-list" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  </main>
+
+  <script src="js/graph.js"></script>
+  <script src="js/avltree.js"></script>
+  <script src="js/hashtable.js"></script>
+  <script src="js/queue.js"></script>
+  <script src="js/stack.js"></script>
+  <script src="js/linkedlist.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const resources = [
+      { name:'Computer Lab 1',      type:'Lab',    capacity:40,  status:'available', location:'Ground floor, CSE Block' },
+      { name:'Computer Lab 2',      type:'Lab',    capacity:40,  status:'occupied',  location:'First floor, CSE Block'  },
+      { name:'Seminar Hall A',      type:'Hall',   capacity:80,  status:'available', location:'Main Block'              },
+      { name:'Seminar Hall B',      type:'Hall',   capacity:60,  status:'booked',    location:'Main Block'              },
+      { name:'Conference Room',     type:'Room',   capacity:20,  status:'booked',    location:'Admin Block'             },
+      { name:'Library Reading Room',type:'Room',   capacity:100, status:'available', location:'Library Block'           },
+      { name:'Sports Ground',       type:'Ground', capacity:200, status:'available', location:'North Campus'            },
+      { name:'Research Lab',        type:'Lab',    capacity:20,  status:'occupied',  location:'Second floor, CSE Block' }
+    ];
+
+    function chipHTML(status) {
+      if (status === 'available') return '<span class="chip chip-green">Available</span>';
+      if (status === 'occupied')  return '<span class="chip chip-red">Occupied</span>';
+      return '<span class="chip chip-amber">Booked</span>';
+    }
+
+    function renderResources(list) {
+      const el = document.getElementById('resource-list');
+      el.innerHTML = list.map(r => `
+        <div style="display:flex;align-items:center;justify-content:space-between;background:#0f172a;border:1px solid #1e293b;border-radius:8px;padding:12px 14px">
+          <div>
+            <div style="font-size:13px;font-weight:500;color:#e2e8f0">${r.name}</div>
+            <div style="font-size:11px;color:#64748b;margin-top:2px">${r.type} · Capacity: ${r.capacity} · ${r.location}</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            ${chipHTML(r.status)}
+            <button class="btn btn-ghost" style="padding:4px 10px;font-size:11px" onclick="alert('Booking request queued for ${r.name}')">
+              ${r.status === 'available' ? 'Book' : 'Join queue'}
+            </button>
+          </div>
+        </div>`).join('');
+      document.getElementById('res-count').textContent = list.length + ' result' + (list.length !== 1 ? 's' : '');
+    }
+
+    function filterResources() {
+      const q = document.getElementById('search-input').value.toLowerCase();
+      const t = document.getElementById('filter-type').value.toLowerCase();
+      const filtered = resources.filter(r =>
+        r.name.toLowerCase().includes(q) && (t === '' || r.type.toLowerCase() === t)
+      );
+      renderResources(filtered);
+    }
+
+    renderResources(resources);
+  </script>
+</body>
+</html>

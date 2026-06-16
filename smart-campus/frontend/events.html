@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Events — Smart Campus</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <div class="nav-logo">SC</div>
+      <div>
+        <div class="nav-title">Smart Campus</div>
+        <div class="nav-sub">Navigation & Resource Management</div>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a href="index.html">Dashboard</a>
+      <a href="navigation.html">Navigate</a>
+      <a href="resources.html">Resources</a>
+      <a href="booking.html">Book</a>
+      <a href="events.html" class="active">Events</a>
+      <a href="history.html">History</a>
+      <a href="emergency.html">Emergency</a>
+    </div>
+    <div class="nav-user">
+      <span class="user-badge">CSE Dept</span>
+      <div class="avatar">SK</div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>Campus Events</h1>
+      <p>Managed via Linked List — insert and traverse in O(1) and O(n)</p>
+    </div>
+
+    <div class="cards-row">
+      <div class="card" style="grid-column:1/-1">
+        <div class="card-title">Upcoming events</div>
+        <div class="event-list" id="event-list"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="card-title">Add new event</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="form-group"><label>Event title</label><input type="text" id="ev-title" placeholder="e.g. Tech Talk"/></div>
+        <div class="form-group"><label>Venue</label><input type="text" id="ev-venue" placeholder="e.g. Seminar Hall A"/></div>
+        <div class="form-group"><label>Date</label><input type="date" id="ev-date"/></div>
+        <div class="form-group"><label>Time</label><input type="text" id="ev-time" placeholder="e.g. 10:00 AM"/></div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:4px" onclick="addEvent()">Add to linked list</button>
+    </div>
+  </main>
+
+  <script src="js/graph.js"></script>
+  <script src="js/avltree.js"></script>
+  <script src="js/hashtable.js"></script>
+  <script src="js/queue.js"></script>
+  <script src="js/stack.js"></script>
+  <script src="js/linkedlist.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function renderEvents() {
+      const el     = document.getElementById('event-list');
+      const events = eventList.toArray();
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      el.innerHTML = events.map(e => {
+        const parts = e.date.split('-');
+        const day   = parts[2];
+        const mon   = months[parseInt(parts[1]) - 1];
+        return `
+          <div class="event-item" style="padding:10px 0;border-bottom:1px solid #1e293b">
+            <div class="event-date">${day}<span>${mon}</span></div>
+            <div style="flex:1">
+              <div class="event-title">${e.title}</div>
+              <div class="event-meta">${e.venue} · ${e.time}</div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function addEvent() {
+      const title = document.getElementById('ev-title').value;
+      const venue = document.getElementById('ev-venue').value;
+      const date  = document.getElementById('ev-date').value;
+      const time  = document.getElementById('ev-time').value;
+      if (!title || !venue || !date) { alert('Please fill title, venue and date'); return; }
+      eventList.insertAtTail({ title, venue, date, time });
+      renderEvents();
+      document.getElementById('ev-title').value = '';
+      document.getElementById('ev-venue').value = '';
+      document.getElementById('ev-time').value  = '';
+    }
+
+    renderEvents();
+  </script>
+</body>
+</html>
